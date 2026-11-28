@@ -98,3 +98,4 @@ campus-book-trade
   `UploadUtil` 使用 `ServletContext.getRealPath`）。生产环境应改为外部上传目录 + Nginx 静态映射。
 - 会话存储在单机 Tomcat 内存中，多实例部署需引入 session 共享。
 - 数据库连接未使用连接池，演示规模下可接受。
+新增：增加图书分类筛选功能
