@@ -1,0 +1,9 @@
+.git
+.idea
+*.iml
+*.pdf
+*.docx
+
+# 只允许把打好的 WAR 带进镜像，避免把 class 目录和报告文件复制进去
+target/*
+!target/campus-book-trade.war

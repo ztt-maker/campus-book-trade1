@@ -27,7 +27,8 @@ public class LoginFilter implements Filter {
             "/register", "/register.jsp",
             "/logout",
             "/book",          // 教材列表、搜索允许匿名浏览
-            "/bookDetail"     // 教材详情页允许匿名浏览
+            "/bookDetail",    // 教材详情页允许匿名浏览
+            "/health"         // 部署健康检查端点，运维探测无需登录
     };
 
     @Override

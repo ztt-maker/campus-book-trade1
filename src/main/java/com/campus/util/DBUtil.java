@@ -33,11 +33,28 @@ public class DBUtil {
             username = props.getProperty("username");
             password = props.getProperty("password");
 
+            // 部署加固：环境变量优先于配置文件，换环境时不必重新打包 WAR。
+            // 未设置环境变量时保持 db.properties 中的原值，本地开发行为不变。
+            url = envOrDefault("DB_URL", url);
+            username = envOrDefault("DB_USERNAME", username);
+            password = envOrDefault("DB_PASSWORD", password);
+
             Class.forName(driver); // 注册驱动
         } catch (Exception e) {
             // 配置或驱动有问题时，直接抛出，方便在启动阶段发现问题
             throw new ExceptionInInitializerError("数据库初始化失败：" + e.getMessage());
         }
+    }
+
+    /**
+     * 读取环境变量，未设置或为空时回退到配置文件中的值
+     *
+     * @param key          环境变量名，如 DB_URL
+     * @param defaultValue db.properties 中的默认值
+     */
+    private static String envOrDefault(String key, String defaultValue) {
+        String value = System.getenv(key);
+        return (value == null || value.trim().isEmpty()) ? defaultValue : value.trim();
     }
 
     /** 获取数据库连接 */

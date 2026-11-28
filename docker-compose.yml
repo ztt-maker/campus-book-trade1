@@ -1,0 +1,47 @@
+# 一键启动：MySQL 8 + 应用（Tomcat 9 / JDK 8）
+# 用法：先 mvn clean package -DskipTests，再 docker compose up -d --build
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cbt-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Cbt@123456}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 必须逐个挂载并加数字前缀：整目录挂载会按字母序执行，
+      # add_sample_books.sql 会排在建库脚本之前，导致数据丢失
+      - ./sql/campus_book_trade.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/add_sample_books.sql:/docker-entrypoint-initdb.d/02-sample-books.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    ports:
+      # 只绑定回环地址，数据库不对公网暴露
+      - "127.0.0.1:3307:3306"
+
+  app:
+    build: .
+    container_name: cbt-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      # DBUtil 优先读取环境变量，换环境无需重新打包 WAR
+      DB_URL: "jdbc:mysql://mysql:3306/campus_book_trade?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Cbt@123456}
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:
